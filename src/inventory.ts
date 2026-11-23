@@ -40,12 +40,15 @@ export class Inventory {
     return { sku, available, reserved };
   }
 
-  /** Holds one unit of `sku` until the reservation is released. */
-  reserveStock(sku: string): Reservation {
+  /** Holds `quantity` units of `sku`, one hold a unit, until the reservation is released. */
+  reserveStock(sku: string, quantity: number): Reservation {
     const available = this.#available.get(sku) ?? 0;
-    if (available < 1) throw new OutOfStock(sku, available, 1);
-    const reservation: Reservation = { id: randomUUID(), sku, holds: [`${sku}#${available}`] };
-    this.#available.set(sku, available - 1);
+    if (quantity > available) throw new OutOfStock(sku, available, quantity);
+    const holds = new Array<string>(quantity)
+      .fill(sku)
+      .map((unit, index) => `${unit}#${available - index}`);
+    const reservation: Reservation = { id: randomUUID(), sku, holds };
+    this.#available.set(sku, available - quantity);
     this.#reservations.set(reservation.id, reservation);
     return reservation;
   }

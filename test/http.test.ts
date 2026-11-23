@@ -35,18 +35,24 @@ describe("http", () => {
     });
   });
 
-  it("reserves a unit and releases it", async () => {
-    const reserved = await request("POST", "/reservations", { sku: "TEA-12" });
+  it("reserves units and releases them", async () => {
+    const reserved = await request("POST", "/reservations", { sku: "TEA-12", quantity: 2 });
     assert.equal(reserved.status, 201);
-    assert.deepEqual(reserved.body.holds, ["TEA-12#40"]);
+    assert.deepEqual(reserved.body.holds, ["TEA-12#40", "TEA-12#39"]);
     assert.deepEqual((await request("GET", "/stock/TEA-12")).body, {
       sku: "TEA-12",
-      available: 39,
-      reserved: 1,
+      available: 38,
+      reserved: 2,
     });
     const released = await request("DELETE", `/reservations/${reserved.body.id}`);
     assert.equal(released.status, 200);
     assert.equal((await request("GET", "/stock/TEA-12")).body.available, 40);
+  });
+
+  it("reserves one unit when the request names no quantity", async () => {
+    const reserved = await request("POST", "/reservations", { sku: "MUG-01" });
+    assert.equal(reserved.status, 201);
+    assert.equal(reserved.body.holds.length, 1);
   });
 
   it("answers 404 for a SKU or a reservation it does not know", async () => {
@@ -55,15 +61,19 @@ describe("http", () => {
     assert.equal((await request("DELETE", "/reservations/none")).status, 404);
   });
 
-  it("answers 409 when the shelf is empty", async () => {
-    assert.deepEqual(await request("POST", "/reservations", { sku: "TIN-07" }), {
+  it("answers 409 when the shelf holds fewer units than asked for", async () => {
+    assert.deepEqual(await request("POST", "/reservations", { sku: "TIN-07", quantity: 5 }), {
       status: 409,
-      body: { error: "TIN-07: 1 requested, 0 available" },
+      body: { error: "TIN-07: 5 requested, 0 available" },
     });
   });
 
   it("answers 400 for a body it cannot use", async () => {
     assert.equal((await request("POST", "/reservations", { sku: "" })).status, 400);
+    assert.equal(
+      (await request("POST", "/reservations", { sku: "MUG-01", quantity: 1.5 })).status,
+      400,
+    );
     assert.equal((await request("POST", "/reservations", "{not json")).status, 400);
   });
 });
