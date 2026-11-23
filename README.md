@@ -1,6 +1,6 @@
 # inventory-api
 
-Stock levels and reservations. Stock lives in memory, and a reservation holds one unit.
+Stock levels and reservations. Stock lives in memory, and a reservation holds one or more units of a SKU.
 
 ## Run
 
@@ -21,8 +21,8 @@ Set `SENTRY_DSN` to report errors to Sentry. `SENTRY_ENVIRONMENT` defaults to `p
 | --- | --- | --- |
 | GET | `/healthz` | |
 | GET | `/stock/:sku` | |
-| POST | `/reservations` | `{ sku }` |
+| POST | `/reservations` | `{ sku, quantity? }`; quantity defaults to 1 |
 | DELETE | `/reservations/:id` | |
 
-A reservation takes its unit off the shelf until it is released. `POST /reservations` answers 404
-for a SKU the service does not stock and 409 when the shelf is empty.
+A reservation takes its units off the shelf until it is released. `POST /reservations` answers 404
+for a SKU the service does not stock and 409 when the shelf holds fewer units than asked for.

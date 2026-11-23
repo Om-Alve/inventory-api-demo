@@ -6,13 +6,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export interface ReservationRequest {
   sku: string;
+  quantity: number;
 }
 
 export function parseReservationRequest(body: unknown): Parsed<ReservationRequest> {
   if (!isRecord(body)) return { ok: false, error: "body must be a JSON object" };
-  const { sku } = body;
+  const { sku, quantity = 1 } = body;
   if (typeof sku !== "string" || sku.trim().length === 0) {
     return { ok: false, error: "sku must be a non-empty string" };
   }
-  return { ok: true, value: { sku } };
+  if (!Number.isInteger(quantity)) return { ok: false, error: "quantity must be an integer" };
+  return { ok: true, value: { sku, quantity: quantity as number } };
 }

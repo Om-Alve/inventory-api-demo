@@ -36,13 +36,13 @@ export function createApp(inventory = new Inventory()): Express {
       res.status(400).json({ error: request.error });
       return;
     }
-    const { sku } = request.value;
+    const { sku, quantity } = request.value;
     if (!inventory.level(sku)) {
       res.status(404).json({ error: "unknown sku" });
       return;
     }
     try {
-      res.status(201).json(inventory.reserveStock(sku));
+      res.status(201).json(inventory.reserveStock(sku, quantity));
     } catch (error) {
       if (!(error instanceof OutOfStock)) throw error;
       res.status(409).json({ error: error.message });
