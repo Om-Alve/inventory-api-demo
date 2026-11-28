@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { after, before, describe, it } from "node:test";
+import { after, before, describe, it, mock } from "node:test";
 import { createApp } from "../src/app.ts";
 
 let server: Server;
@@ -72,6 +72,17 @@ describe("http", () => {
     for (const quantity of [-1, 0]) {
       const response = await request("POST", "/reservations", { sku: "MUG-01", quantity });
       assert.equal(response.status, 400);
+    }
+  });
+
+  it("logs a warning for a quantity below one", async () => {
+    const warn = mock.method(console, "warn", () => {});
+    try {
+      await request("POST", "/reservations", { sku: "MUG-01", quantity: 0 });
+      assert.equal(warn.mock.callCount(), 1);
+      assert.match(String(warn.mock.calls[0].arguments[0]), /quantity 0 for MUG-01/);
+    } finally {
+      warn.mock.restore();
     }
   });
 
