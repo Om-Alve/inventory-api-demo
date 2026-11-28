@@ -76,4 +76,15 @@ describe("http", () => {
     );
     assert.equal((await request("POST", "/reservations", "{not json")).status, 400);
   });
+
+  it("answers 400 for a quantity below one", async () => {
+    assert.equal(
+      (await request("POST", "/reservations", { sku: "MUG-01", quantity: -1 })).status,
+      400,
+    );
+    assert.equal(
+      (await request("POST", "/reservations", { sku: "MUG-01", quantity: 0 })).status,
+      400,
+    );
+  });
 });

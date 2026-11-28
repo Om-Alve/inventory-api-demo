@@ -15,6 +15,8 @@ export function parseReservationRequest(body: unknown): Parsed<ReservationReques
   if (typeof sku !== "string" || sku.trim().length === 0) {
     return { ok: false, error: "sku must be a non-empty string" };
   }
-  if (!Number.isInteger(quantity)) return { ok: false, error: "quantity must be an integer" };
+  if (!Number.isInteger(quantity) || (quantity as number) < 1) {
+    return { ok: false, error: "quantity must be a positive integer" };
+  }
   return { ok: true, value: { sku, quantity: quantity as number } };
 }
