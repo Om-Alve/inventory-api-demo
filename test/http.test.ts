@@ -68,6 +68,13 @@ describe("http", () => {
     });
   });
 
+  it("answers 400 for a quantity below one", async () => {
+    for (const quantity of [-1, 0]) {
+      const response = await request("POST", "/reservations", { sku: "MUG-01", quantity });
+      assert.equal(response.status, 400);
+    }
+  });
+
   it("answers 400 for a body it cannot use", async () => {
     assert.equal((await request("POST", "/reservations", { sku: "" })).status, 400);
     assert.equal(
